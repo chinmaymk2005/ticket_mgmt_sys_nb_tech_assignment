@@ -10,7 +10,7 @@ import { usePageTitle } from '../hooks/usePageTitle'
 export default function RegisterPage() {
   usePageTitle('Create account')
   const navigate = useNavigate()
-  const [form, setForm] = useState({ name: '', email: '', password: '' })
+  const [form, setForm] = useState({ username: '', password: '' })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -76,23 +76,16 @@ export default function RegisterPage() {
               </div>
             )}
             <Input
-              label="Full name"
-              name="name"
+              label="Username"
+              name="username"
+              placeholder="eg. chinmay@123"
               required
-              autoComplete="name"
-              placeholder="Jane Cooper"
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-            />
-            <Input
-              label="Email"
-              name="email"
-              type="email"
-              required
-              autoComplete="email"
-              placeholder="you@company.com"
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              minLength={3}
+              maxLength={30}
+              autoComplete="username"              
+              hint="3-30 characters"
+              value={form.username}
+              onChange={(e) => setForm({ ...form, username: e.target.value })}
             />
             <Input
               label="Password"

@@ -10,7 +10,7 @@ import { usePageTitle } from '../hooks/usePageTitle'
 export default function LoginPage() {
   usePageTitle('Sign in')
   const navigate = useNavigate()
-  const [form, setForm] = useState({ email: '', password: '' })
+  const [form, setForm] = useState({ username: '', password: '' })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -76,14 +76,13 @@ export default function LoginPage() {
               </div>
             )}
             <Input
-              label="Email"
-              name="email"
-              type="email"
+              label="Username"
+              name="username"
               required
-              autoComplete="email"
-              placeholder="you@company.com"
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              autoComplete="username"
+              placeholder="jane_cooper"
+              value={form.username}
+              onChange={(e) => setForm({ ...form, username: e.target.value })}
             />
             <Input
               label="Password"

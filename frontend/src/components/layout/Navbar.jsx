@@ -57,10 +57,10 @@ export default function Navbar({ onMenuClick }) {
             className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-ink-100"
           >
             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-600 text-xs font-semibold text-white">
-              {user?.name?.charAt(0)?.toUpperCase() || 'U'}
+              {user?.username?.charAt(0)?.toUpperCase() || 'U'}
             </div>
             <span className="hidden text-sm font-medium text-ink-800 md:block">
-              {user?.name || 'Account'}
+              {user?.username || 'Account'}
             </span>
           </button>
 
