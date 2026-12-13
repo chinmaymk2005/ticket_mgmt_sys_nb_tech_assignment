@@ -44,6 +44,11 @@ app.use('/api/v1/tickets', ticketRoutes)
 // admin ticket routes
 app.use('/api/v1/admin/tickets', adminTicketRoutes)
 
+// health check
+app.get('/api/v1/health', (req, res) => {
+  res.json({ status: 'ok' })
+})
+
 // unknown routes
 app.use((req, res) => {
   res.status(404).json({ message: 'Route not found' })
