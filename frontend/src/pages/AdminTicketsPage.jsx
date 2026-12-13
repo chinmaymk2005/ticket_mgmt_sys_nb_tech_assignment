@@ -21,7 +21,6 @@ const PRIORITY_FILTERS = [
   { value: TICKET_PRIORITY.LOW, label: 'Low' },
   { value: TICKET_PRIORITY.MEDIUM, label: 'Medium' },
   { value: TICKET_PRIORITY.HIGH, label: 'High' },
-  { value: TICKET_PRIORITY.URGENT, label: 'Urgent' },
 ]
 
 export default function AdminTicketsPage() {
@@ -42,6 +41,7 @@ export default function AdminTicketsPage() {
 
   useEffect(() => {
     setLoading(true)
+    setError('')
     const params = {}
     if (status) params.status = status
     if (priority) params.priority = priority

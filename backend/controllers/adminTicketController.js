@@ -1,6 +1,6 @@
 import Ticket from '../models/Ticket.js'
 
-const ALLOWED_PRIORITIES = ['low', 'medium', 'high', 'urgent']
+const ALLOWED_PRIORITIES = ['low', 'medium', 'high']
 const ALLOWED_STATUSES = ['open', 'in_progress', 'resolved', 'closed']
 // admin can only move tickets between these statuses
 const ADMIN_ALLOWED_STATUSES = ['open', 'in_progress', 'resolved']

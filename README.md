@@ -7,7 +7,7 @@ A full-stack support ticket application where users can raise and manage their o
 - **Authentication** — register, log in, log out (JWT). Registrations always create regular users; a seeded admin account is provided.
 - **User dashboard** — create tickets, view own tickets, view ticket details, edit/delete own tickets while they are `open`.
 - **Admin dashboard** (`/admin`) — view all tickets across all users, filter by status and priority, search by title, and update ticket status (`open`, `in_progress`, `resolved`).
-- **Ticket form** — title, description, priority (low / medium / high / urgent), category. Creator, status, and timestamps are set automatically; default status is `open`.
+- **Ticket form** — title, description, priority (low / medium / high), category. Creator, status, and timestamps are set automatically; default status is `open`.
 - **Responsive UI** — works on desktop and mobile, with validation errors, empty states, and success/failure messages.
 
 ## Tech stack
@@ -36,7 +36,7 @@ A full-stack support ticket application where users can raise and manage their o
 
 ## Prerequisites
 
-- Node.js 18+
+- Node.js 20.19+ (Vite 8 requirement; Node 22.12+ also works)
 - MongoDB (local instance or [MongoDB Atlas](https://www.mongodb.com/cloud/atlas))
 
 ## Installation
@@ -131,7 +131,9 @@ The admin password can be overridden with the `SEED_ADMIN_PASSWORD` env var befo
 
 ## AI assistance disclosure
 
-This project was developed with assistance from Devin (AI coding agent) for implementation and review. All code was reviewed and tested by the candidate.
+AI tool (Devin) were used as development assistants during this project, primarily for boilerplate code, initial setup, code structuring and implementation support.
+
+I independently defined the core business logic, application requirements, API behaviour and technical approach. I provided implementation instructions, reviewed the generated code, made technical decisions, and verified the functionality.
 
 ## License
 

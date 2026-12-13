@@ -39,7 +39,7 @@ const SAMPLE_TICKETS = [
   {
     title: 'Billing invoice shows wrong amount',
     description: 'The invoice for last month shows a charge that does not match my plan. I would like it corrected.',
-    priority: 'urgent',
+    priority: 'high',
     status: 'in_progress',
     category: 'Billing',
     creator: 'bob',
@@ -84,7 +84,7 @@ const SAMPLE_TICKETS = [
   {
     title: 'Export to CSV fails for large datasets',
     description: 'Exporting more than 10k rows results in a timeout error with no file downloaded.',
-    priority: 'urgent',
+    priority: 'high',
     status: 'open',
     category: 'Technical Issue',
     creator: 'alice',

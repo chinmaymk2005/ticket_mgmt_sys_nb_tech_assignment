@@ -1,6 +1,6 @@
 import Ticket from '../models/Ticket.js'
 
-const ALLOWED_PRIORITIES = ['low', 'medium', 'high', 'urgent']
+const ALLOWED_PRIORITIES = ['low', 'medium', 'high']
 const ALLOWED_STATUSES = ['open', 'in_progress', 'resolved', 'closed']
 
 export const createTicket = async (req, res) => {
@@ -13,6 +13,10 @@ export const createTicket = async (req, res) => {
       return res.status(400).json({ message: 'Title is required' })
     }
 
+    if (ticketTitle.trim().length > 120) {
+      return res.status(400).json({ message: 'Title must be 120 characters or less' })
+    }
+
     if (typeof description !== 'string' || !description.trim()) {
       return res.status(400).json({ message: 'Description is required' })
     }
@@ -20,7 +24,7 @@ export const createTicket = async (req, res) => {
     // priority is optional but must be valid
     const normalizedPriority = typeof priority === 'string' ? priority.trim().toLowerCase() : priority
     if (normalizedPriority && !ALLOWED_PRIORITIES.includes(normalizedPriority)) {
-      return res.status(400).json({ message: 'Priority must be low, medium, high, or urgent' })
+      return res.status(400).json({ message: 'Priority must be low, medium, or high' })
     }
 
     // save ticket for current user
@@ -37,6 +41,11 @@ export const createTicket = async (req, res) => {
       ticket,
     })
   } catch (error) {
+    // mongoose validation failures are client errors
+    if (error.name === 'ValidationError') {
+      return res.status(400).json({ message: error.message })
+    }
+
     console.error('Create ticket error:', error)
     return res.status(500).json({ message: 'Unable to create ticket' })
   }
@@ -132,7 +141,7 @@ export const updateTicket = async (req, res) => {
     if (priority !== undefined) {
       const normalizedPriority = typeof priority === 'string' ? priority.trim().toLowerCase() : priority
       if (!ALLOWED_PRIORITIES.includes(normalizedPriority)) {
-        return res.status(400).json({ message: 'Priority must be low, medium, high, or urgent' })
+        return res.status(400).json({ message: 'Priority must be low, medium, or high' })
       }
       update.priority = normalizedPriority
     }
@@ -152,6 +161,11 @@ export const updateTicket = async (req, res) => {
     // invalid id format
     if (error.name === 'CastError') {
       return res.status(404).json({ message: 'Ticket not found' })
+    }
+
+    // mongoose validation failures are client errors
+    if (error.name === 'ValidationError') {
+      return res.status(400).json({ message: error.message })
     }
 
     console.error('Update ticket error:', error)
