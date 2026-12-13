@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { useParams, Link } from 'react-router-dom'
-import { ArrowLeft, Clock, Tag, AlertTriangle } from 'lucide-react'
+import { useParams, Link, useNavigate } from 'react-router-dom'
+import { ArrowLeft, Clock, Tag, AlertTriangle, Pencil, Trash2 } from 'lucide-react'
 import Card from '../components/common/Card'
 import Badge from '../components/common/Badge'
+import Button from '../components/common/Button'
 import Spinner from '../components/common/Spinner'
 import { ticketService } from '../services/ticket.service'
 import { STATUS_STYLES, PRIORITY_STYLES } from '../utils/constants'
@@ -10,10 +11,13 @@ import { usePageTitle } from '../hooks/usePageTitle'
 
 export default function TicketDetailsPage() {
   const { id } = useParams()
+  const navigate = useNavigate()
   usePageTitle('Ticket Details')
   const [ticket, setTicket] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [deleting, setDeleting] = useState(false)
+  const [actionError, setActionError] = useState('')
 
   useEffect(() => {
     setLoading(true)
@@ -23,6 +27,20 @@ export default function TicketDetailsPage() {
       .catch((err) => setError(err.response?.data?.message || 'Ticket not found.'))
       .finally(() => setLoading(false))
   }, [id])
+
+  // delete ticket after confirmation, then go back to list
+  const handleDelete = async () => {
+    if (!window.confirm('Delete this ticket? This cannot be undone.')) return
+    setDeleting(true)
+    setActionError('')
+    try {
+      await ticketService.remove(ticket._id || id)
+      navigate('/tickets')
+    } catch (err) {
+      setActionError(err.response?.data?.message || 'Could not delete ticket.')
+      setDeleting(false)
+    }
+  }
 
   if (loading) {
     return (
@@ -80,7 +98,25 @@ export default function TicketDetailsPage() {
             </span>
           </p>
         </div>
+
+        {/* backend allows edit/delete only for open tickets */}
+        {ticket.status === 'open' && (
+          <div className="flex items-center gap-2">
+            <Link to={`/tickets/${ticket._id || id}/edit`}>
+              <Button variant="secondary" size="sm">
+                <Pencil size={14} /> Edit
+              </Button>
+            </Link>
+            <Button variant="danger" size="sm" onClick={handleDelete} disabled={deleting}>
+              <Trash2 size={14} /> {deleting ? 'Deleting…' : 'Delete'}
+            </Button>
+          </div>
+        )}
       </div>
+
+      {actionError && (
+        <p className="mt-3 text-sm text-rose-600">{actionError}</p>
+      )}
 
       <Card className="mt-6">
         <div className="border-b border-ink-100 px-6 py-4">

@@ -88,11 +88,11 @@ export default function Sidebar({ open, onClose }) {
         <div className="border-t border-white/10 px-5 py-4">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-600/20 text-sm font-semibold text-brand-300">
-              {user?.name?.charAt(0)?.toUpperCase() || 'U'}
+              {user?.username?.charAt(0)?.toUpperCase() || 'U'}
             </div>
             <div className="min-w-0">
               <p className="truncate text-sm font-medium text-white">
-                {user?.name || 'User'}
+                {user?.username || 'User'}
               </p>
               <p className="truncate text-xs text-ink-400">{user?.email || ''}</p>
             </div>

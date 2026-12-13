@@ -3,6 +3,8 @@ import cors from 'cors'
 import dotenv from 'dotenv'
 import mongoose from 'mongoose'
 import authRoutes from './routes/authRoutes.js'
+import ticketRoutes from './routes/ticketRoutes.js'
+import adminTicketRoutes from './routes/adminTicketRoutes.js'
 import { errorHandler } from './middleware/errorHandler.js'
 
 // load env variables
@@ -35,6 +37,12 @@ app.use(express.json())
 
 // auth routes
 app.use('/api/v1/auth', authRoutes)
+
+// ticket routes
+app.use('/api/v1/tickets', ticketRoutes)
+
+// admin ticket routes
+app.use('/api/v1/admin/tickets', adminTicketRoutes)
 
 // unknown routes
 app.use((req, res) => {

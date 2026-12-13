@@ -1,15 +1,18 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import Card from '../components/common/Card'
 import Button from '../components/common/Button'
 import Input from '../components/common/Input'
+import Spinner from '../components/common/Spinner'
 import { ticketService } from '../services/ticket.service'
 import { TICKET_CATEGORIES, TICKET_PRIORITY } from '../utils/constants'
 import { usePageTitle } from '../hooks/usePageTitle'
 
 export default function CreateTicketPage() {
-  usePageTitle('New Ticket')
+  const { id } = useParams()
+  const editing = Boolean(id)
+  usePageTitle(editing ? 'Edit Ticket' : 'New Ticket')
   const navigate = useNavigate()
   const [form, setForm] = useState({
     subject: '',
@@ -19,18 +22,54 @@ export default function CreateTicketPage() {
   })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [loadingTicket, setLoadingTicket] = useState(editing)
+
+  // edit mode: load ticket and prefill the form
+  useEffect(() => {
+    if (!id) return
+    ticketService
+      .getById(id)
+      .then((data) => {
+        const t = data.ticket || data
+        setForm({
+          subject: t.subject || t.title || '',
+          description: t.description || '',
+          category: t.category || TICKET_CATEGORIES[0],
+          priority: t.priority || TICKET_PRIORITY.MEDIUM,
+        })
+      })
+      .catch(() => setError('Could not load ticket.'))
+      .finally(() => setLoadingTicket(false))
+  }, [id])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
     setLoading(true)
     try {
-      const data = await ticketService.create(form)
-      navigate(`/tickets/${data.ticket?._id || data._id || data.id}`)
+      if (editing) {
+        await ticketService.update(id, {
+          subject: form.subject,
+          description: form.description,
+          priority: form.priority,
+        })
+        navigate(`/tickets/${id}`)
+      } else {
+        const data = await ticketService.create(form)
+        navigate(`/tickets/${data.ticket?._id || data._id || data.id}`)
+      }
     } catch (err) {
-      setError(err.response?.data?.message || 'Could not create ticket. Please try again.')
+      setError(err.response?.data?.message || 'Could not save ticket. Please try again.')
       setLoading(false)
     }
+  }
+
+  if (loadingTicket) {
+    return (
+      <div className="flex justify-center py-24">
+        <Spinner className="h-7 w-7" />
+      </div>
+    )
   }
 
   return (
@@ -42,9 +81,13 @@ export default function CreateTicketPage() {
         <ArrowLeft size={15} /> Back
       </button>
 
-      <h1 className="text-2xl font-semibold text-ink-900">Create a ticket</h1>
+      <h1 className="text-2xl font-semibold text-ink-900">
+        {editing ? 'Edit ticket' : 'Create a ticket'}
+      </h1>
       <p className="mt-1 text-sm text-ink-500">
-        Describe your issue and our team will get back to you.
+        {editing
+          ? 'Update the subject, priority and description.'
+          : 'Describe your issue and our team will get back to you.'}
       </p>
 
       <Card className="mt-6 p-6">
@@ -71,8 +114,9 @@ export default function CreateTicketPage() {
             </label>
             <select
               value={form.category}
+              disabled={editing}
               onChange={(e) => setForm({ ...form, category: e.target.value })}
-              className="h-10 w-full rounded-lg border border-ink-200 bg-white px-3 text-sm text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+              className="h-10 w-full rounded-lg border border-ink-200 bg-white px-3 text-sm text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 disabled:bg-ink-50 disabled:text-ink-400"
             >
               {TICKET_CATEGORIES.map((c) => (
                 <option key={c} value={c}>
@@ -122,7 +166,7 @@ export default function CreateTicketPage() {
               Cancel
             </Button>
             <Button type="submit" disabled={loading}>
-              {loading ? 'Submitting…' : 'Submit ticket'}
+              {loading ? 'Saving…' : editing ? 'Save changes' : 'Submit ticket'}
             </Button>
           </div>
         </form>
