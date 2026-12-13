@@ -1,7 +1,15 @@
 import axios from 'axios'
 
+// VITE_API_URL may be the bare host or already include /api/v1 — normalize once
+const rawBaseUrl = (
+  import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1'
+).replace(/\/+$/, '')
+const baseURL = rawBaseUrl.endsWith('/api/v1')
+  ? rawBaseUrl
+  : `${rawBaseUrl}/api/v1`
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1',
+  baseURL,
   headers: {
     'Content-Type': 'application/json',
   },
