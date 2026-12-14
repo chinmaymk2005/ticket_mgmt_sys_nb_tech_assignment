@@ -46,7 +46,7 @@ app.use('/api/v1/admin/tickets', adminTicketRoutes)
 
 // health check
 app.get('/api/v1/health', (req, res) => {
-  res.json({ status: 'ok' })
+  res.status(200).json({ status: 'ok' })
 })
 
 // unknown routes

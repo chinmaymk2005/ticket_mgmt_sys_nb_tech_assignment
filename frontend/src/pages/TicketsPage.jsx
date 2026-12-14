@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { TicketPlus, Search } from 'lucide-react'
 import Card from '../components/common/Card'
 import Badge from '../components/common/Badge'
@@ -23,6 +23,14 @@ export default function TicketsPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [status, setStatus] = useState('')
+  const [searchParams] = useSearchParams()
+  const urlSearch = searchParams.get('search') ?? ''
+  const [search, setSearch] = useState(urlSearch)
+
+  // keep the search box in sync when the navbar search navigates here with ?search=
+  useEffect(() => {
+    setSearch(urlSearch)
+  }, [urlSearch])
 
   useEffect(() => {
     setLoading(true)
@@ -32,6 +40,11 @@ export default function TicketsPage() {
       .catch((err) => setError(err.response?.data?.message || 'Could not load tickets.'))
       .finally(() => setLoading(false))
   }, [status])
+
+  const query = search.trim().toLowerCase()
+  const filteredTickets = query
+    ? tickets.filter((t) => (t.subject || '').toLowerCase().includes(query))
+    : tickets
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -64,6 +77,8 @@ export default function TicketsPage() {
         <div className="relative ml-auto hidden sm:block">
           <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-400" />
           <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
             placeholder="Search tickets..."
             className="h-9 w-56 rounded-lg border border-ink-200 bg-white pl-9 pr-3 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
           />
@@ -77,7 +92,7 @@ export default function TicketsPage() {
           </div>
         ) : error ? (
           <p className="px-5 py-12 text-center text-sm text-ink-500">{error}</p>
-        ) : tickets.length === 0 ? (
+        ) : filteredTickets.length === 0 ? (
           <div className="px-5 py-14 text-center">
             <p className="text-sm text-ink-500">No tickets found.</p>
           </div>
@@ -93,7 +108,7 @@ export default function TicketsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-ink-100">
-              {tickets.map((ticket) => (
+              {filteredTickets.map((ticket) => (
                 <tr key={ticket._id || ticket.id} className="hover:bg-ink-50">
                   <td className="px-5 py-3.5">
                     <Link

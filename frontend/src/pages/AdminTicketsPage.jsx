@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Search } from 'lucide-react'
 import Card from '../components/common/Card'
 import Badge from '../components/common/Badge'
@@ -30,8 +30,15 @@ export default function AdminTicketsPage() {
   const [error, setError] = useState('')
   const [status, setStatus] = useState('')
   const [priority, setPriority] = useState('')
-  const [search, setSearch] = useState('')
+  const [searchParams] = useSearchParams()
+  const urlSearch = searchParams.get('search') ?? ''
+  const [search, setSearch] = useState(urlSearch)
   const [debouncedSearch, setDebouncedSearch] = useState('')
+
+  // keep the search box in sync when the navbar search navigates here with ?search=
+  useEffect(() => {
+    setSearch(urlSearch)
+  }, [urlSearch])
 
   // debounce search input so we don't call the API on every keystroke
   useEffect(() => {

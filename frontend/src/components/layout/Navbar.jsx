@@ -7,7 +7,15 @@ import { clearSession, getStoredUser } from '../../utils/auth'
 export default function Navbar({ onMenuClick }) {
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [search, setSearch] = useState('')
   const user = getStoredUser()
+
+  const handleSearch = (e) => {
+    e.preventDefault()
+    const q = search.trim()
+    const base = user?.role === 'admin' ? '/admin' : '/tickets'
+    navigate(q ? `${base}?search=${encodeURIComponent(q)}` : base)
+  }
 
   const handleLogout = async () => {
     try {
@@ -30,17 +38,19 @@ export default function Navbar({ onMenuClick }) {
         <Menu size={20} />
       </button>
 
-      <div className="relative hidden flex-1 max-w-md sm:block">
+      <form onSubmit={handleSearch} className="relative hidden flex-1 max-w-md sm:block">
         <Search
           size={16}
           className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-400"
         />
         <input
           type="search"
-          placeholder="Search tickets, customers..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search tickets..."
           className="h-9 w-full rounded-lg border border-ink-200 bg-ink-50 pl-9 pr-3 text-sm text-ink-800 placeholder:text-ink-400 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20"
         />
-      </div>
+      </form>
 
       <div className="ml-auto flex items-center gap-1">
         <button

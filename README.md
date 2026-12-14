@@ -2,6 +2,14 @@
 
 A full-stack support ticket application where users can raise and manage their own support tickets, and an administrator can view, filter, search, and update all tickets.
 
+## Live Demo
+
+Frontend: https://neural-bits-support.netlify.app
+
+Backend API: https://ticket-mgmt-sys-nb-tech-assignment.onrender.com
+
+The deployed application uses MongoDB Atlas. Demo accounts and sample tickets are already seeded in the deployed database.
+
 ## Features
 
 - **Authentication** — register, log in, log out (JWT). Registrations always create regular users; a seeded admin account is provided.
@@ -45,6 +53,7 @@ A full-stack support ticket application where users can raise and manage their o
 
 ```bash
 cd backend
+npm install
 cp .env.example .env
 ```
 
@@ -61,9 +70,8 @@ JWT_EXPIRES_IN=7d
 Install dependencies and start:
 
 ```bash
-npm install
-npm run seed   # optional: creates demo data
-npm run dev    # or: npm start
+npm run seed   # Creates admin, demo users, and sample tickets
+npm run dev    # Starts the backend
 ```
 
 API base URL: `http://localhost:5000/api/v1`
@@ -72,8 +80,8 @@ API base URL: `http://localhost:5000/api/v1`
 
 ```bash
 cd frontend
-cp .env.example .env
 npm install
+cp .env.example .env
 npm run dev
 ```
 
@@ -97,6 +105,12 @@ Created by `npm run seed` (safe to re-run — skips existing records):
 | User  | `carol`  | `Demo@1234` |
 
 The admin password can be overridden with the `SEED_ADMIN_PASSWORD` env var before seeding.
+
+### Database Setup
+
+This project uses MongoDB with Mongoose schemas. Configure your MongoDB connection string in `backend/.env`, then run `npm run seed` from the backend directory to create the admin account, demo users, and sample tickets.
+
+The seed script skips existing records when re-run.
 
 ## API overview
 
@@ -124,14 +138,15 @@ The admin password can be overridden with the `SEED_ADMIN_PASSWORD` env var befo
 
 ## Known limitations
 
-- No pagination on ticket lists yet (planned as a follow-up; fine for expected data volumes).
+- No pagination on ticket lists yet 
 - No automated test suite.
 - Admin cannot delete tickets (only change status).
 - No email notifications for ticket updates.
+- The navbar search covers tickets only — it navigates to the tickets list filtered by subject/title; it does not search users/customers.
 
 ## AI assistance disclosure
 
-AI tool (Devin) were used as development assistants during this project, primarily for boilerplate code, initial setup, code structuring and implementation support.
+AI tool (Devin) was used as development assistant during this project, primarily for boilerplate code, initial setup, code structuring and implementation support.
 
 I independently defined the core business logic, application requirements, API behaviour and technical approach. I provided implementation instructions, reviewed the generated code, made technical decisions, and verified the functionality.
 
